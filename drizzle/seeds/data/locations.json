@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "Main Clinic - Downtown",
+    "abbreviatedName": "Main Downtown",
+    "address": "123 Main Street, Suite 100, Minneapolis, MN 55401",
+    "phone": "(612) 555-0100",
+    "fax": "(612) 555-0101",
+    "isActive": true,
+    "taxId": "123-45-6789",
+    "billingEntityNpi": "1234567890",
+    "billingEntityLicense": "MN-123456",
+    "state": "Minnesota",
+    "timezone": "America/Chicago"
+  },
+  {
+    "id": 2,
+    "name": "Branch Clinic - Suburbs",
+    "abbreviatedName": "Suburb Branch",
+    "address": "456 Oak Avenue, Suite 200, Eden Prairie, MN 55344",
+    "phone": "(952) 555-0200",
+    "fax": "(952) 555-0201",
+    "isActive": true,
+    "taxId": "987-65-4321",
+    "billingEntityNpi": "0987654321",
+    "billingEntityLicense": "MN-654321",
+    "state": "Minnesota",
+    "timezone": "America/Chicago"
+  }
+]
