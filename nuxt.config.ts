@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 export default defineNuxtConfig({
   runtimeConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    groqApiKey: process.env.GROQ_API_KEY,
     supabase: {
       serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY,
     },

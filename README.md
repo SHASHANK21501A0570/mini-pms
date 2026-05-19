@@ -1,225 +1,226 @@
 # Mini-Mitsuha
 
-A minimal starter template for building practice management applications with Nuxt 4, Supabase, and Drizzle ORM.
+A practice management system (PMS) built with Nuxt 4, Supabase, and Drizzle ORM. Includes patient management, allergy tracking, and an AI-powered medical assistant.
+
+## Running the Project (Quick Start)
+
+The database is pre-configured — use the `.env` values shared via email, then run:
+
+```bash
+npm install
+NODE_TLS_REJECT_UNAUTHORIZED=0 npm run dev -- --port 3000
+```
+
+### Login Credentials
+
+| Field | Value |
+|-------|-------|
+| Email | kadiyalashashank@gmail.com |
+| Password | Shashank123@ |
 
 ## Features
 
+### Core
 - Authentication with Supabase (login, forgot password, setup password)
 - Dashboard layout with sidebar navigation
-- Patient list and detail pages
+- Patient list with search and pagination
+- Patient detail page
 - Team member management (list, add, edit)
-- Database schema with Drizzle ORM
-- Seed system for sample data
+
+### Allergy Management *(new)*
+- Per-patient allergy records stored in a dedicated `patient_allergies` table
+- Predefined catalog of 31 common allergies across 4 categories (medication, food, environmental, other)
+- Custom allergy entry for allergies not in the catalog
+- Severity tracking (mild / moderate / severe) with color-coded badges
+- Reaction type and free-text notes per allergy
+- Optional onset date
+- Add and delete allergies from the patient detail page
+
+### AI Medical Assistant *(new)*
+- Powered by **Llama 3.3 70B** via Groq
+- Accessible from every patient detail page
+- Automatically loaded with the patient's name, DOB, gender, and known allergies as context
+- Paste free-text medical history for instant structured analysis
+- Ask follow-up questions (e.g. "Is this patient safe for penicillin?")
+- Quick-prompt buttons for common clinical queries
+- Flags allergy conflicts and contraindications based on the patient's record
 
 ## Tech Stack
 
-- **Framework**: Nuxt 4 with Vue 3 Composition API
-- **TypeScript**: Full type safety
-- **Database**: PostgreSQL with Drizzle ORM (schema/push/seed)
-- **Authentication**: Supabase Auth
-- **API**: Supabase Client (server-side)
-- **UI**: Nuxt UI Pro with Tailwind CSS
-- **State Management**: Pinia
+| Layer | Technology |
+|-------|-----------|
+| Framework | Nuxt 4 + Vue 3 Composition API |
+| Language | TypeScript |
+| Database | PostgreSQL via Supabase |
+| ORM | Drizzle ORM |
+| Auth | Supabase Auth |
+| UI | Nuxt UI Pro + Tailwind CSS |
+| State | Pinia |
+| AI | Groq API (Llama 3.3 70B) |
 
 ## Prerequisites
 
 - Node.js 18+
-- PostgreSQL database
-- Supabase project
+- [Supabase](https://supabase.com) project
+- [Groq](https://console.groq.com) API key (free)
 
 ## Setup
 
-### 1. Install Dependencies
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Environment Configuration
+### 2. Environment variables
 
-Copy the example environment file and configure your settings:
-
-```bash
-cp .env.example .env
-```
-
-Update the following values:
+Create a `.env` file in the project root:
 
 ```env
-# Supabase Configuration
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_KEY=your-supabase-service-role-key
-# Database Configuration (for Drizzle ORM)
-DATABASE_URL="postgresql://postgres.[projectId]:[password]@[region].pooler.supabase.com:5432/postgres"
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+DATABASE_URL=postgresql://postgres:your-password@db.your-project-ref.supabase.co:5432/postgres
+GROQ_API_KEY=your-groq-api-key
 ```
 
-### 3. Database Setup
+### 3. Database setup
 
-Push the schema to your database:
+Generate the migration SQL and run it in the **Supabase SQL Editor**:
 
 ```bash
-npm run db:push
+npx drizzle-kit generate --name init
 ```
 
-This will:
+This creates `supabase/0000_init.sql`. Copy its contents and run it in your Supabase project's SQL Editor. This creates all 9 tables:
 
-1. Push the Drizzle schema to your PostgreSQL database
-2. Generate TypeScript types from Supabase
+| Table | Description |
+|-------|-------------|
+| `accounts` | Multi-tenant accounts |
+| `profiles` | Team member profiles |
+| `profile_locations` | Profile ↔ location mapping |
+| `patients` | Patient records |
+| `locations` | Practice locations |
+| `states` | US states reference |
+| `referral_source` | Referral source types |
+| `allergy_catalog` | Predefined allergy reference list |
+| `patient_allergies` | Per-patient allergy records |
 
-### 4. Seed Database (Optional)
+### 4. Seed the allergy catalog
 
-Make sure to create a user in the Supabae Dahsboard
-Populate the database with sample data:
+Run this in the Supabase SQL Editor to populate the allergy catalog:
+
+```sql
+INSERT INTO allergy_catalog (name, type) VALUES
+('Penicillin', 'medication'), ('Amoxicillin', 'medication'),
+('Sulfa drugs', 'medication'), ('Aspirin', 'medication'),
+('Ibuprofen / NSAIDs', 'medication'), ('Codeine', 'medication'),
+('Tetracycline', 'medication'), ('Erythromycin', 'medication'),
+('Cephalosporins', 'medication'), ('Fluoroquinolones', 'medication'),
+('Metronidazole', 'medication'), ('Peanuts', 'food'),
+('Tree nuts', 'food'), ('Shellfish', 'food'), ('Fish', 'food'),
+('Milk / Dairy', 'food'), ('Eggs', 'food'), ('Wheat / Gluten', 'food'),
+('Soy', 'food'), ('Sesame', 'food'), ('Pollen (Grass)', 'environmental'),
+('Pollen (Tree)', 'environmental'), ('Pollen (Weed)', 'environmental'),
+('Dust mites', 'environmental'), ('Pet dander (Cat)', 'environmental'),
+('Pet dander (Dog)', 'environmental'), ('Mold', 'environmental'),
+('Latex', 'other'), ('Bee stings / Insect venom', 'other'),
+('Contrast dye (Iodine)', 'other'), ('Nickel', 'other');
+```
+
+### 5. Create a user
+
+In the Supabase dashboard go to **Authentication → Users → Add user** and create a user with an email and password.
+
+### 6. Start the development server
 
 ```bash
-npm run db:seed
+NODE_TLS_REJECT_UNAUTHORIZED=0 npm run dev -- --port 3000
 ```
 
-### 5. Start Development Server
-
-```bash
-npm run dev
-```
-
-The application will be available at `http://localhost:3000`.
+Open **http://localhost:3000** and log in with the user you created.
 
 ## Project Structure
 
 ```
 mini-mitsuha/
 ├── app/
-│   ├── components/       # Vue components
-│   │   ├── member/       # Team member form components
-│   │   └── navbar/       # Navigation components
-│   ├── composables/      # Vue composables (auto-imported)
-│   ├── layouts/          # Nuxt layouts
-│   │   ├── default.vue   # Basic layout
-│   │   └── dashboard.vue # Dashboard with sidebar
-│   ├── middleware/       # Route middleware
-│   ├── pages/            # File-based routing
-│   │   ├── login.vue
-│   │   ├── dashboard.vue
-│   │   ├── patients/     # Patient pages
-│   │   └── settings/     # Settings & team member pages
-│   ├── plugins/          # Nuxt plugins
-│   ├── stores/           # Pinia stores
-│   └── utils/            # Utility functions
+│   ├── components/
+│   │   ├── member/               # Team member form
+│   │   ├── navbar/               # Navigation
+│   │   └── patient/
+│   │       ├── AllergyForm.vue   # Add allergy form (catalog + custom)
+│   │       └── AiChat.vue        # AI medical assistant chat
+│   ├── pages/
+│   │   ├── patients/
+│   │   │   ├── index.vue         # Patient list with search
+│   │   │   └── [id].vue          # Patient detail (info, AI chat, allergies)
+│   │   └── settings/             # Team member management
+│   └── stores/
 ├── drizzle/
-│   ├── schema/           # Database schema definitions
-│   ├── seeds/            # Database seed scripts
-│   └── seed.ts           # Main seed entry point
+│   ├── schema/
+│   │   ├── allergyCategory.ts    # allergy_catalog table
+│   │   ├── patientAllergy.ts     # patient_allergies table
+│   │   └── ...                   # existing tables
+│   └── seeds/
+│       ├── data/allergyCatalog.json
+│       └── allergyCategory.ts
 ├── server/
-│   ├── api/              # API endpoints (using Supabase)
-│   │   ├── patient/      # Patient endpoints
-│   │   └── profile/      # Profile/team member endpoints
-│   └── middleware/       # Server middleware
-├── shared/
-│   └── types/            # Shared TypeScript types
-├── nuxt.config.ts
-├── drizzle.config.ts
-└── package.json
+│   └── api/
+│       ├── allergy-catalog/
+│       │   └── index.get.ts      # GET /api/allergy-catalog
+│       └── patient/
+│           └── [id]/
+│               ├── allergies/
+│               │   ├── index.get.ts      # GET patient allergies
+│               │   ├── index.post.ts     # POST add allergy
+│               │   └── [allergyId].delete.ts  # DELETE allergy
+│               └── ai-chat.post.ts       # POST AI assistant
+└── supabase/
+    └── 0000_init.sql             # Full schema migration
 ```
 
-## Database Schema
+## API Endpoints
 
-The minimal schema includes:
+### Patients
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/patient` | List patients (paginated) |
+| GET | `/api/patient/[id]` | Get patient details |
+| GET | `/api/patient/query` | Search patients |
 
-- **accounts** - Multi-tenant accounts
-- **profiles** - User profiles (team members)
-- **profile_locations** - Profile-location mapping
-- **patients** - Patient records
-- **locations** - Practice locations
-- **states** - US states reference
-- **referral_sources** - Patient referral sources
+### Allergies *(new)*
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/allergy-catalog` | All predefined allergies grouped by type |
+| GET | `/api/patient/[id]/allergies` | Patient's active allergies |
+| POST | `/api/patient/[id]/allergies` | Add an allergy to a patient |
+| DELETE | `/api/patient/[id]/allergies/[allergyId]` | Remove an allergy |
+
+### AI Assistant *(new)*
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/patient/[id]/ai-chat` | Send message, get AI response with patient context |
+
+### Profiles (Team Members)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/profile/[id]` | Get profile |
+| POST | `/api/profile` | Create team member |
+| PUT | `/api/profile/[id]` | Update profile |
 
 ## Available Scripts
 
 ```bash
-# Development
 npm run dev              # Start dev server
 npm run build            # Build for production
-npm run preview          # Preview production build
-
-# Database
-npm run db:push          # Push schema + generate types
-npm run db:seed          # Seed database with sample data
-npm run db:generate-types # Generate TypeScript types from Supabase
-
-# Code Quality
+npm run db:push          # Push schema to DB + generate types
+npm run db:seed          # Seed database
+npm run db:generate-types # Regenerate TypeScript types from Supabase
 npm run lint             # Run ESLint
-npm run lint:fix         # Auto-fix ESLint issues
+npm run test             # Run unit tests
+npm run test:e2e         # Run end-to-end tests
 ```
-
-## Authentication Flow
-
-1. **Login** (`/login`) - Email/password authentication
-2. **Forgot Password** (`/forgot-password`) - Request password reset
-3. **Setup Password** (`/setup-password`) - Set new password after invite/reset
-4. **Confirm** (`/confirm`) - Auth callback handler
-
-Protected routes redirect to `/login` if not authenticated.
-
-## API Endpoints
-
-All API endpoints use Supabase client for database operations:
-
-### Patients
-
-- `GET /api/patient` - List patients (paginated)
-- `GET /api/patient/[id]` - Get patient details
-- `GET /api/patient/query` - Search patients
-
-### Profiles (Team Members)
-
-- `GET /api/profile/[id]` - Get profile details
-- `POST /api/profile` - Create new team member (with Supabase Auth invite)
-- `PUT /api/profile/[id]` - Update profile
-- `GET /api/profile/location-members` - Get members for a location
-- `GET /api/profile/query` - Query profile by email
-
-## Customization
-
-### Adding New Pages
-
-1. Create a new `.vue` file in `app/pages/`
-2. The route is automatically generated based on file path
-3. Use the `dashboard` layout for authenticated pages:
-
-```vue
-<script setup lang="ts">
-definePageMeta({
-  layout: "dashboard",
-  middleware: "auth",
-});
-</script>
-```
-
-### Adding New API Endpoints
-
-1. Create a new file in `server/api/`
-2. Use Supabase client for database operations:
-
-```typescript
-import { serverSupabaseClient } from "#supabase/server";
-import type { Database } from "~/shared/types/Database";
-
-export default defineEventHandler(async (event) => {
-  const client = await serverSupabaseClient<Database>(event);
-
-  const { data, error } = await client.from("your_table").select("*");
-
-  if (error) throw createError({ statusCode: 500, message: error.message });
-
-  return data;
-});
-```
-
-### Adding New Schema Tables
-
-1. Create a new file in `drizzle/schema/`
-2. Export the table from `drizzle/schema/index.ts`
-3. Run `npm run db:push` to update the database
 
 ## License
 

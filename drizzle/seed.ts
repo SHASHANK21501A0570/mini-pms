@@ -17,13 +17,15 @@ console.time('seed');
 
 // Reset tables in correct order (respecting foreign key constraints)
 for (const table of [
+  schema.patientAllergy,
+  schema.patient,
+  schema.account,
+  schema.profile,
+  schema.profileLocation,
   schema.location,
   schema.referralSource,
+  schema.allergyCategory,
   schema.state,
-  schema.profileLocation,
-  schema.profile,
-  schema.account,
-  schema.patient,
 ]) {
   await resetTable(db, table);
 }
@@ -36,6 +38,9 @@ console.log('  States seeded');
 
 await seeds.referralSource(db);
 console.log('  Referral sources seeded');
+
+await seeds.allergyCategory(db);
+console.log('  Allergy catalog seeded');
 
 await seeds.location(db);
 console.log('  Locations seeded');

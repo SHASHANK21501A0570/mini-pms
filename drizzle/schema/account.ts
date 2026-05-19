@@ -13,3 +13,4 @@ const account = pgTable('accounts', {
 });
 
 export default account;
+

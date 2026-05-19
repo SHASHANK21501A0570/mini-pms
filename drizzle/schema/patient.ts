@@ -50,6 +50,7 @@ const patient = pgTable('patients', {
   emails: json('emails').$type<
     {
       email_address: string;
+      
       primary_email: boolean;
     }[]
   >(),

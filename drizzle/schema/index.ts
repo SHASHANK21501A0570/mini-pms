@@ -5,3 +5,5 @@ export { default as location } from './location';
 export { default as profileLocation } from './profileLocation';
 export { default as account } from './account';
 export { default as referralSource } from './referralSource';
+export { default as allergyCategory } from './allergyCategory';
+export { default as patientAllergy } from './patientAllergy';
